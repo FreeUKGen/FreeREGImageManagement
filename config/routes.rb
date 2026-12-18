@@ -1,67 +1,20 @@
+# The addresses and parameters FreeREG links to are unchanged from the old app
+# (MyopicVicar: Source#url_for_image_server, Register#create_folder_url, ImageServerGroup#create_upload_images_url,
+# ImageServerImage.create_url and #url_for_delete_image_from_image_server).
 Rails.application.routes.draw do
-  
-  get 'manage_freereg_images/access', :to => 'manage_freereg_images#access', :as => :access_freereg_image
-  get 'manage_freereg_images/download', :to => 'manage_freereg_images#download', :as => :download_freereg_image
-  get 'manage_freereg_images/view', :to => 'manage_freereg_images#view', :as => :view_freereg_image
-  get 'manage_freereg_images/register_folders', :to => 'manage_freereg_images#register_folders', :as => :register_folders_freereg_image
-  get 'manage_freereg_images/images', :to => 'manage_freereg_images#images', :as => :images_freereg_image
-  get 'manage_freereg_images/create_folder', :to => 'manage_freereg_images#create_folder', :as => :create_folder_freereg_image
-  get 'manage_freereg_images/upload_images', :to => 'manage_freereg_images#upload_images', :as => :upload_images_freereg_image
-  get 'manage_freereg_images/remove_image', :to => 'manage_freereg_images#remove_image', :as => :remove_image_freereg_image
-  get 'manage_freereg_images/close', :to => 'manage_freereg_images#close', :as => :close_freereg_image
-  resources :manage_freereg_images
-  # The priority is based upon order of creation: first created -> highest priority.
-  # See how all your routes lay out with "rake routes".
+  scope 'manage_freereg_images', controller: 'manage_freereg_images' do
+    get 'access', action: :access, as: :access_freereg_image
+    get 'register_folders', action: :register_folders, as: :register_folders_freereg_image
+    get 'images', action: :images, as: :images_freereg_image
+    get 'view', action: :view, as: :view_freereg_image
+    get 'download', action: :download, as: :download_freereg_image
+    get 'create_folder', action: :create_folder, as: :create_folder_freereg_image
+    get 'upload_images', action: :upload_images, as: :upload_images_freereg_image
+    get 'remove_image', action: :remove_image, as: :remove_image_freereg_image
+    get 'close', action: :close, as: :close_freereg_image
+  end
+  # the upload form posts here, as before
+  post 'manage_freereg_images', to: 'manage_freereg_images#create', as: :manage_freereg_images
 
-  # You can have the root of your site routed with "root"
-  # root 'welcome#index'
-  root :to => 'manage_freereg_images#index'
-  # Example of regular route:
-  #   get 'products/:id' => 'catalog#view'
-
-  # Example of named route that can be invoked with purchase_url(id: product.id)
-  #   get 'products/:id/purchase' => 'catalog#purchase', as: :purchase
-
-  # Example resource route (maps HTTP verbs to controller actions automatically):
-  #   resources :products
-
-  # Example resource route with options:
-  #   resources :products do
-  #     member do
-  #       get 'short'
-  #       post 'toggle'
-  #     end
-  #
-  #     collection do
-  #       get 'sold'
-  #     end
-  #   end
-
-  # Example resource route with sub-resources:
-  #   resources :products do
-  #     resources :comments, :sales
-  #     resource :seller
-  #   end
-
-  # Example resource route with more complex sub-resources:
-  #   resources :products do
-  #     resources :comments
-  #     resources :sales do
-  #       get 'recent', on: :collection
-  #     end
-  #   end
-
-  # Example resource route with concerns:
-  #   concern :toggleable do
-  #     post 'toggle'
-  #   end
-  #   resources :posts, concerns: :toggleable
-  #   resources :photos, concerns: :toggleable
-
-  # Example resource route within a namespace:
-  #   namespace :admin do
-  #     # Directs /admin/products/* to Admin::ProductsController
-  #     # (app/controllers/admin/products_controller.rb)
-  #     resources :products
-  #   end
+  root to: 'manage_freereg_images#index'
 end

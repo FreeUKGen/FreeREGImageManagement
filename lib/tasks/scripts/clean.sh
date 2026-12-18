@@ -1,1 +1,0 @@
-sudo -u webserv bundle exec rake RAILS_ENV=production carrierwave:clean --trace
