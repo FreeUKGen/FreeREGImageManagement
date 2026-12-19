@@ -147,10 +147,17 @@ class ManageFreeregImagesController < ApplicationController
     ''
   end
 
-  # FreeREG's address for a return page: the test site when the request came from a test3 address, as before
+  # FreeREG's address for a return page: the FreeREG site the request came from (live, Beta or test), so a tester
+  # on Beta is never sent to live. Only freereg.org.uk addresses are trusted; anything else uses the configured site.
   def freereg_url(path, query, host: referer_host)
+    "#{freereg_base(host)}#{path}?#{query.to_query}"
+  end
+
+  def freereg_base(host)
+    host = host.to_s.downcase
+    return "https://#{host}/" if host == 'freereg.org.uk' || host.end_with?('.freereg.org.uk')
+
     config = Rails.application.config
-    base = host.to_s.include?('test3') ? config.application_test_website : config.application_website
-    "#{base}#{path}?#{query.to_query}"
+    host.include?('test3') ? config.application_test_website : config.application_website
   end
 end

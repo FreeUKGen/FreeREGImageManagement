@@ -70,6 +70,18 @@ RSpec.describe 'Image server pages' do
       expect(response.location).to start_with('https://test3.freereg.org.uk/')
     end
 
+    it 'returns to FreeREG Beta when Beta sent the request, never to live' do
+      get '/manage_freereg_images/create_folder', params: key.merge(chapman_code: 'KEN', folder_name: 'reg4', register: 'r1'),
+                                                  headers: { 'Referer' => 'https://beta.freereg.org.uk/registers/r1' }
+      expect(response.location).to start_with('https://beta.freereg.org.uk/registers/create_image_server_return?')
+    end
+
+    it 'uses the configured FreeREG site when the request came from elsewhere' do
+      get '/manage_freereg_images/create_folder', params: key.merge(chapman_code: 'KEN', folder_name: 'reg5', register: 'r1'),
+                                                  headers: { 'Referer' => 'https://evil.example/freereg.org.uk' }
+      expect(response.location).to start_with('https://www.freereg.org.uk/registers/create_image_server_return?')
+    end
+
     it 'removes an image and returns to FreeREG' do
       get '/manage_freereg_images/remove_image', params: file.merge(key).merge(image_server_group_id: 'g1')
       expect(ImageStore.root.join('KEN', 'reg1', 'notes.txt')).not_to exist
