@@ -1,8 +1,9 @@
 # Pages FreeREG opens on the image server: browse county and register folders, view, download, upload and remove
 # images, and create register folders.
 #
-# FreeREG sends the shared key (image_server_access) with each link. Every action needs that key, or a session
-# started by a request that had it (the pages that follow it: counties, registers, images, the upload form).
+# FreeREG signs each link with the shared key (image_server_access), see SignedLink. Every action needs a signed
+# link, or a session started by one (the pages that follow it: counties, registers, images, the upload form).
+# Until every FreeREG site signs its links, the key itself is still accepted (allow_unsigned_access).
 class ManageFreeregImagesController < ApplicationController
   before_action :require_access_key, only: %i[create_folder remove_image upload_images]
   before_action :require_access_key_or_session, only: %i[access register_folders images view download]
@@ -132,6 +133,16 @@ class ManageFreeregImagesController < ApplicationController
   end
 
   def access_key_valid?
+    config = Rails.application.config
+    return true if SignedLink.valid?(config.image_server_access, action_name, request.query_parameters)
+    return false unless config.allow_unsigned_access && plain_key_valid?
+
+    Rails.logger.warn("Unsigned image server link for #{action_name} from #{referer_host.presence || 'no referer'}")
+    true
+  end
+
+  # The old way: the key itself in the link. Turn off with allow_unsigned_access: false once FreeREG signs links.
+  def plain_key_valid?
     expected = Rails.application.config.image_server_access.to_s
     expected.present? && ActiveSupport::SecurityUtils.secure_compare(params[:image_server_access].to_s, expected)
   end

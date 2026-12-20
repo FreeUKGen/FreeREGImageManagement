@@ -10,6 +10,7 @@ Rails.application.configure do
 
   config.imagedirectory = Rails.root.join('tmp', 'test_images').to_s
   config.image_server_access = 'test-access-key'
+  config.allow_unsigned_access = true
   config.application_website = 'https://www.freereg.org.uk/'
   config.application_test_website = 'https://test3.freereg.org.uk/'
 end
