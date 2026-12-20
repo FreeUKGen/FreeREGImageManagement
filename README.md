@@ -14,7 +14,8 @@ It provides access to the underlying image file system on the image server.
 ## Settings (kept on the server, not in git)
 
 - `config/mongo_config.yml`, the same file and keys as before, per environment:
-  `imagedirectory`, `image_server_access`, `application_website`, `application_test_website`
+  `imagedirectory`, `image_server_access`, `application_website`, `application_test_website`, and optionally
+  `allow_unsigned_access` (default `true`; set `false` once every FreeREG site signs its links)
 - `config/secrets.yml` (`production: secret_key_base:`) or the `SECRET_KEY_BASE` environment variable
 - `config/errbit.yml` (optional): `api_key`, `host`, and `port`/`secure` if the host has no `https://`
 
@@ -22,8 +23,12 @@ MongoDB, Mongoid and CarrierWave are no longer used, so `mongoid.yml` is not nee
 
 ## Access
 
-FreeREG sends the shared key `image_server_access` with each link. Every page needs that key, or a session started
-by a link that had it. Folder and file names must be existing entries inside the image directory, so requests
+FreeREG signs each link with the shared key `image_server_access` and an expiry time (`app/models/signed_link.rb`;
+FreeREG has the same code in `app/models/image_server_link.rb`). The key is never in the link. Every page needs a
+signed link, or a session started by one. A changed value, another action or an expired link is refused.
+
+Until `allow_unsigned_access` is `false`, a link carrying the key itself is still accepted and logged as
+"Unsigned image server link", so you can see which FreeREG sites still send the old links. Folder and file names must be existing entries inside the image directory, so requests
 cannot reach other files.
 
 ## Tests
